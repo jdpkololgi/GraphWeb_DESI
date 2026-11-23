@@ -17,7 +17,7 @@
 | Artifact / Product | Scope & Provenance | Split / Coverage | Status | Reference |
 | :--- | :--- | :--- | :--- | :--- |
 | **Frozen P12-A Loa Pipeline** | Historical $z \ge 0.15$ U-PATCH + FMPE (pre-low-z retraining; legacy `HALO_INDEX` lineage preserved explicitly) | DESI DR2 Loa BGS | Frozen baseline — do **not** label as low-z corrected | `../TNG/Illustris/docs/plan_desi_p12a_vac_20260924.md` |
-| **Loa Six-Fit / Closure & Presentation Diagnostics** | Mass-redshift matched colour/quenching closure, filament geometry audits, NGC density volume tour | DESI DR2 Loa BGS + FastSpecFit | Sensitivity & presentation diagnostics (not new calibrated VAC) | Commits `0ceafe7`, `e2df159`, `2017557` |
+| **Loa Six-Fit / Closure & Presentation Diagnostics** | Mass-redshift matched colour/quenching closure, filament geometry audits, NGC density volume tour | DESI DR2 Loa BGS + FastSpecFit | Sensitivity & presentation diagnostics (not new calibrated VAC) | `RUNBOOK.md` presentation section; commits `0ceafe7`, `e2df159`, `2017557` |
 | **Legacy GAT / Jraph Wedge** | Historical TNG-300 GAT classifier & Abacus wedge Jraph inference (~112.8k galaxies, ~99.7% FastSpecFit TARGETID match) | Historical / pre-P12-A | Legacy reference only | `ACTIVE_WORKFLOWS.md` |
 
 ---

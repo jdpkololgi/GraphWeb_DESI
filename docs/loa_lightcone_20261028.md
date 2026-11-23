@@ -28,8 +28,9 @@ than isolated cubes, with an observed BGS_BRIGHT overlay. Website page:
   sampled angular weight with support. This finite-resolution mask is not an
   exact survey boundary or a calibrated reliability probability.
 - Full observed Loa v2.1 `BGS_BRIGHT_full_HPmapcut.dat.fits` selection:
-  `(BGS_TARGET & 2) != 0`, ZWARN=0, DELTACHI2>=25, GALAXY, and stated redshift
-  interval. Unique TARGETIDs; no thinning, magnitude recut or field-support cut.
+  `(BGS_TARGET & 2) != 0`, ZWARN=0, DELTACHI2>=25, SPECTYPE=GALAXY, and
+  `0.15 <= Z_not4clus < 0.55`. The cut is on `Z_not4clus`, not a column named
+  `Z`. Unique TARGETIDs; no thinning, magnitude recut or field-support cut.
   NGC 3,868,333 and SGC 1,568,080; total 5,436,413. Galaxies are selected by the
   same declination edges and RA span. Points have no inferred T-web class.
 - Density only: local tidal boxes are not stitched into full-cone T-web labels.

@@ -65,6 +65,27 @@ for launch commands see `RUNBOOK.md`.
 - Active: `workflows/visualization/visualize_desi_wedge_cweb_3d.ipynb`
 - Archived notebooks: `workflows/visualization/archive/` (LOA catalog, graph subvolume; see README)
 
+## Presentation diagnostics (frozen fields)
+
+These read existing expanded U-Net seed-17 shared-state draws. They do not
+train, draw a new posterior, or replace the frozen P12-A VAC. Launch commands
+and failure modes are in `RUNBOOK.md` (section "Loa presentation diagnostics").
+
+- NGC density tour: `workflows/presentation/loa_density_video_20261028.py`
+  and `workflows/presentation/validate_loa_density_video_20261028.py`.
+  Release receipt: `docs/loa_density_video_20261028.json`.
+- Cube projections: `workflows/presentation/loa_cube_projections_20261028.py`
+  (`docs/loa_cube_projections_20261028.md`).
+- Density wedges: `workflows/presentation/loa_lightcone_20261028.py`
+  (`docs/loa_lightcone_20261028.md`).
+- Tidal wedges: `workflows/presentation/loa_lightcone_tidal_20261028.py`
+  (`docs/loa_lightcone_tidal_20261028.md`).
+- Structure audit, locked to the tour's Region A:
+  `workflows/presentation/loa_structure_audit_20261028.py`
+  (`docs/loa_structure_audit_20261028.md`).
+- Deployed-site tidal repack: `docs/loa_site_tidal_20261028.md`. No generator
+  for that page lives in this repository.
+
 ## Experimental
 
 - Notebook-driven variants under this repo are exploratory unless explicitly promoted.
