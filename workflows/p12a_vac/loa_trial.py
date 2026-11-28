@@ -1,4 +1,4 @@
-"""Versioned Loa halo48 canary: observer-only input preparation and provisional VAC."""
+"""Historical halo48 canary only; use loa_lowz_pilot.py for corrected mocks."""
 import argparse,sys,os,json,hashlib,importlib.util,dataclasses,time
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
@@ -193,7 +193,8 @@ def finalize_geometry(root):
  print('FINAL GEOMETRY READY',len(cases),padding,flush=True)
 
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('stage',choices=['prepare','finalize','infer']);p.add_argument('--root',type=Path,required=True);a=p.parse_args()
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('stage',choices=['prepare','finalize','infer']);p.add_argument('--root',type=Path,required=True);p.add_argument('--historical-replay',action='store_true');a=p.parse_args()
+ if not a.historical_replay:p.error('Historical redshift selection; use loa_lowz_pilot.py for corrected P12-A, or explicitly request --historical-replay.')
  if a.stage=='prepare':prepare(a.root)
  elif a.stage=='finalize':finalize_geometry(a.root)
  else:infer(a.root)
