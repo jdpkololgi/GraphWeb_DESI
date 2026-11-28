@@ -38,5 +38,5 @@
 
 ## 4. Next Steps & Pending Ideas
 
-- **Next:** Verify corrected mock parity and inspect both caps, all five shells and boundary strata on Loa if it passes. Neither this pilot nor the separate field product clears Paper 2 release gates.
+- **Pilot completed:** Mock parity passed; 2,195/2,210 Loa galaxies received ordered posteriors, 15 flagged without support. Both caps, five shells; see `docs/evidence/p12a_lowz_pilot_62157045/pilot.json` and companion PNG. Resolve mock rank-shape failure before release.
 - **Pending Ideas:** Once the low-z VAC is frozen, extend mass/redshift-matched environmental closure tests (quenched fraction, colour, sSFR vs continuous $\lambda_1, \lambda_2, \lambda_3$) down to low-mass galaxies at $0.01 \le z < 0.15$.
