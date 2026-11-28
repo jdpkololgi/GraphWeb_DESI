@@ -1,0 +1,204 @@
+{
+  "rows": 2210,
+  "unique": 2210,
+  "supported": 2195,
+  "unique_supported": 2195,
+  "unsupported": 15,
+  "golden": [
+    {
+      "cap": 0,
+      "core": 458,
+      "rows": 74,
+      "max_context_delta": 1.948326826095581e-06
+    },
+    {
+      "cap": 1,
+      "core": 16812,
+      "rows": 54,
+      "max_context_delta": 1.9073486328125e-06
+    }
+  ],
+  "strata": [
+    {
+      "cap": 0,
+      "shell": 0,
+      "region": "edge",
+      "rows": 128,
+      "supported": 128,
+      "median_distance_mpc": 19.139476776123047,
+      "median_lambda1_width68": 0.08707584770537845
+    },
+    {
+      "cap": 0,
+      "shell": 0,
+      "region": "interior",
+      "rows": 128,
+      "supported": 128,
+      "median_distance_mpc": 74.56100463867188,
+      "median_lambda1_width68": 0.0784343707727669
+    },
+    {
+      "cap": 0,
+      "shell": 1,
+      "region": "edge",
+      "rows": 128,
+      "supported": 127,
+      "median_distance_mpc": 9.24105167388916,
+      "median_lambda1_width68": 0.1448176230529697
+    },
+    {
+      "cap": 0,
+      "shell": 1,
+      "region": "interior",
+      "rows": 128,
+      "supported": 128,
+      "median_distance_mpc": 161.22897338867188,
+      "median_lambda1_width68": 0.16484996370320926
+    },
+    {
+      "cap": 0,
+      "shell": 2,
+      "region": "edge",
+      "rows": 128,
+      "supported": 128,
+      "median_distance_mpc": 17.069416046142578,
+      "median_lambda1_width68": 0.12858157260948605
+    },
+    {
+      "cap": 0,
+      "shell": 2,
+      "region": "interior",
+      "rows": 128,
+      "supported": 128,
+      "median_distance_mpc": 206.45620727539062,
+      "median_lambda1_width68": 0.10161476005299372
+    },
+    {
+      "cap": 0,
+      "shell": 3,
+      "region": "edge",
+      "rows": 128,
+      "supported": 128,
+      "median_distance_mpc": 36.18932342529297,
+      "median_lambda1_width68": 0.2129962746982655
+    },
+    {
+      "cap": 0,
+      "shell": 3,
+      "region": "interior",
+      "rows": 128,
+      "supported": 128,
+      "median_distance_mpc": 285.11981201171875,
+      "median_lambda1_width68": 0.2894994731750282
+    },
+    {
+      "cap": 0,
+      "shell": 4,
+      "region": "edge",
+      "rows": 15,
+      "supported": 15,
+      "median_distance_mpc": 10.375138282775879,
+      "median_lambda1_width68": 0.3590649050143589
+    },
+    {
+      "cap": 0,
+      "shell": 4,
+      "region": "interior",
+      "rows": 71,
+      "supported": 71,
+      "median_distance_mpc": 290.8131103515625,
+      "median_lambda1_width68": 0.43359242109377133
+    },
+    {
+      "cap": 1,
+      "shell": 0,
+      "region": "edge",
+      "rows": 128,
+      "supported": 126,
+      "median_distance_mpc": 5.165783882141113,
+      "median_lambda1_width68": 0.09847383039012869
+    },
+    {
+      "cap": 1,
+      "shell": 0,
+      "region": "interior",
+      "rows": 128,
+      "supported": 128,
+      "median_distance_mpc": 128.88311767578125,
+      "median_lambda1_width68": 0.11446787424403593
+    },
+    {
+      "cap": 1,
+      "shell": 1,
+      "region": "edge",
+      "rows": 128,
+      "supported": 124,
+      "median_distance_mpc": 7.610904216766357,
+      "median_lambda1_width68": 0.10795563357912732
+    },
+    {
+      "cap": 1,
+      "shell": 1,
+      "region": "interior",
+      "rows": 128,
+      "supported": 128,
+      "median_distance_mpc": 229.228271484375,
+      "median_lambda1_width68": 0.15411090810806705
+    },
+    {
+      "cap": 1,
+      "shell": 2,
+      "region": "edge",
+      "rows": 128,
+      "supported": 122,
+      "median_distance_mpc": 5.460506439208984,
+      "median_lambda1_width68": 0.17297663112065423
+    },
+    {
+      "cap": 1,
+      "shell": 2,
+      "region": "interior",
+      "rows": 128,
+      "supported": 128,
+      "median_distance_mpc": 330.10906982421875,
+      "median_lambda1_width68": 0.17335321101624235
+    },
+    {
+      "cap": 1,
+      "shell": 3,
+      "region": "edge",
+      "rows": 128,
+      "supported": 126,
+      "median_distance_mpc": 12.183673858642578,
+      "median_lambda1_width68": 0.1491585156570068
+    },
+    {
+      "cap": 1,
+      "shell": 3,
+      "region": "interior",
+      "rows": 111,
+      "supported": 111,
+      "median_distance_mpc": 420.41204833984375,
+      "median_lambda1_width68": 0.22857670157178134
+    },
+    {
+      "cap": 1,
+      "shell": 4,
+      "region": "edge",
+      "rows": 2,
+      "supported": 2,
+      "median_distance_mpc": 4.111342906951904,
+      "median_lambda1_width68": 0.4286057015425705
+    },
+    {
+      "cap": 1,
+      "shell": 4,
+      "region": "interior",
+      "rows": 91,
+      "supported": 91,
+      "median_distance_mpc": 392.10760498046875,
+      "median_lambda1_width68": 0.2868224803942374
+    }
+  ],
+  "scope": "Deployment QA only; no truth or calibration claim. Edge/interior labels select cores, not every row."
+}
