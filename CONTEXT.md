@@ -38,5 +38,5 @@
 
 ## 4. Next Steps & Pending Ideas
 
-- **Pilot completed:** Mock parity passed; 2,195/2,210 Loa galaxies received ordered posteriors, 15 flagged without support. Both caps, five shells; see `docs/evidence/p12a_lowz_pilot_62157045/pilot.json` and companion PNG. Resolve mock rank-shape failure before release.
+- **Full corrected catalogue in production:** Mock parity and bounded pilot passed. CPU build → 16 GPU shards → checked FITS and joint draws under `$SCRATCH/graphweb_desi/catalogs/loa_lowz_62157891`. Check FULL_VAC_COMPLETE.json; no external distribution or change to survey defaults. SBC limitation remains disclosed; P12-B is independent.
 - **Pending Ideas:** Once the low-z VAC is frozen, extend mass/redshift-matched environmental closure tests (quenched fraction, colour, sSFR vs continuous $\lambda_1, \lambda_2, \lambda_3$) down to low-mass galaxies at $0.01 \le z < 0.15$.
