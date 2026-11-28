@@ -1,6 +1,6 @@
 # CONTEXT.md — GraphWeb_DESI Live State Dashboard
 
-**Last Modified:** 2026-11-27
+**Last Modified:** 2026-11-28
 **Rule:** Overwrite in place on `save-state` (keep ≤ 4 KB). Durable cross-repo science goes in `~/TNG/Illustris/SCIENCE_LOG.md`; Slurm/receipt telemetry goes in `~/TNG/Illustris/RUN_LOG.md`. Pre-2026-11-22 context archived in `docs/log_archive/CONTEXT_2026_pre_nov22.md`.
 
 ---
@@ -10,7 +10,7 @@
 - **Separate Paper 3 field product:** Loa has 32 coherent draws per cap; the viewer exposes class probabilities and individual density slices. Matched blind power and confusion matrices: `../TNG/Illustris/docs/paper3_blind_field_handoff.md`. This is not a replacement Paper 2 VAC or a DESI calibration claim.
 
 - **Role:** Observational DESI BGS DR2 (Loa / FastSpecFit) application layer for **Paper 2** (per-galaxy probabilistic cosmic-web VAC: ordered $R_7$ tidal eigenvalues $\lambda_1 \le \lambda_2 \le \lambda_3$ and derived T-Web probabilities).
-- **Current observational status:** **Defaults remain frozen** (no replacement VAC deployed yet). Upstream `~/TNG/Illustris` is currently running the corrected $0.01 \le z < 0.55$ multi-encoder comparison and will follow with low-z FMPE calibration before any observational handoff.
+- **Current observational status:** Defaults remain frozen. Corrected epoch-4 P12-A + seed-42 FMPE passes development interval/TARP checks but fails rank shape. Use `workflows/p12a_vac/loa_lowz_pilot.py` only for the provisional parity-gated Loa pilot; `loa_trial.py` is historical only.
 
 ---
 
@@ -38,5 +38,5 @@
 
 ## 4. Next Steps & Pending Ideas
 
-- **Waiting on upstream `Illustris`:** (1) Finish corrected low-z encoder bake-off and freeze winning encoder; (2) train and calibrate low-z FMPE on `0.01 ≤ z < 0.55`; (3) run golden-mock parity and bounded DESI DR2 Loa trial before updating VAC defaults.
+- **Next:** Verify corrected mock parity and inspect both caps, all five shells and boundary strata on Loa if it passes. Neither this pilot nor the separate field product clears Paper 2 release gates.
 - **Pending Ideas:** Once the low-z VAC is frozen, extend mass/redshift-matched environmental closure tests (quenched fraction, colour, sSFR vs continuous $\lambda_1, \lambda_2, \lambda_3$) down to low-mass galaxies at $0.01 \le z < 0.15$.
