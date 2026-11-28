@@ -7,7 +7,7 @@
 
 ## 1. Active Deliverable & Current Status
 
-Paper III interpretation: use complete draws within each cap for spatial measurements; independent cellwise draws discard filament association. Seam agreement is not DESI calibration. See [sampler evidence](../TNG/Illustris/SCIENCE_LOG.md#2026-11-28--paper-iii-what-the-shared-canvas-sampler-guarantees).
+Use whole-cap draws for filament association. Seam consistency is not calibration; see the [shared science log](../TNG/Illustris/SCIENCE_LOG.md).
 
 - **Separate Paper 3 field product:** Loa has 32 coherent draws per cap; the viewer exposes class probabilities and individual density slices. Matched blind power and confusion matrices: `../TNG/Illustris/docs/paper3_blind_field_handoff.md`. This is not a replacement Paper 2 VAC or a DESI calibration claim.
 
