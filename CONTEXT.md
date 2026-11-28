@@ -7,6 +7,8 @@
 
 ## 1. Active Deliverable & Current Status
 
+Paper III interpretation: use complete draws within each cap for spatial measurements; independent cellwise draws discard filament association. Seam agreement is not DESI calibration. See [sampler evidence](../TNG/Illustris/SCIENCE_LOG.md#2026-11-28--paper-iii-what-the-shared-canvas-sampler-guarantees).
+
 - **Separate Paper 3 field product:** Loa has 32 coherent draws per cap; the viewer exposes class probabilities and individual density slices. Matched blind power and confusion matrices: `../TNG/Illustris/docs/paper3_blind_field_handoff.md`. This is not a replacement Paper 2 VAC or a DESI calibration claim.
 
 - **Role:** Observational DESI BGS DR2 (Loa / FastSpecFit) application layer for **Paper 2** (per-galaxy probabilistic cosmic-web VAC: ordered $R_7$ tidal eigenvalues $\lambda_1 \le \lambda_2 \le \lambda_3$ and derived T-Web probabilities).
