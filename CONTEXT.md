@@ -1,6 +1,6 @@
 # CONTEXT.md — GraphWeb_DESI Live State Dashboard
 
-**Last Modified:** 2026-11-28
+**Last Modified:** 2026-11-29
 **Rule:** Overwrite in place on `save-state` (keep ≤ 4 KB). Durable cross-repo science goes in `~/TNG/Illustris/SCIENCE_LOG.md`; Slurm/receipt telemetry goes in `~/TNG/Illustris/RUN_LOG.md`. Pre-2026-11-22 context archived in `docs/log_archive/CONTEXT_2026_pre_nov22.md`.
 
 ---
@@ -12,7 +12,7 @@ Use whole-cap draws for filament association. Seam consistency is not calibratio
 - **Separate Paper 3 field product:** Loa has 32 coherent draws per cap; the viewer exposes class probabilities and individual density slices. Matched blind power and confusion matrices: `../TNG/Illustris/docs/paper3_blind_field_handoff.md`. This is not a replacement Paper 2 VAC or a DESI calibration claim.
 
 - **Role:** Observational DESI BGS DR2 (Loa / FastSpecFit) application layer for **Paper 2** (per-galaxy probabilistic cosmic-web VAC: ordered $R_7$ tidal eigenvalues $\lambda_1 \le \lambda_2 \le \lambda_3$ and derived T-Web probabilities).
-- **Current observational status:** Loa v1 complete and retained. Separately versioned v2 (cos150 + per-core fold encoders) in production. Blind SBC failed both phases; coherent high-z bias on ph019. No change to survey defaults.
+- **Current observational status:** Loa v1 complete and retained. V2 inputs complete; initial inference stopped after a Python name collision. Recovery uses version 91386bb, a two-core gate and 16 parallel shards (see RUN_LOG). Require the new FITS and FULL_VAC_COMPLETE.json before using v2. Blind SBC failed both phases; coherent high-z bias on ph019. No change to survey defaults.
 
 ---
 
