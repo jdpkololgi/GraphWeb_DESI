@@ -28,7 +28,9 @@ def baseline():
     tau=p.read(p.pinned(p.ILL/"docs/evidence/p12/development_20261128/seed42.json",CAL))["tau"]
     return state,model,fmpe,cal,tau
 
-def worker(root,part,v2=False):
+def worker(root,part,v2=False,smoke=False):
+    if smoke and not v2:raise ValueError("two-core gate requires v2")
+    finished_cores=[]
     ready=root/"inputs/INPUTS_READY.json"; rec=p.read(ready)
     assert 0<=part<16 and rec["rows"]==7813715
     out=root/f"part{part:02}";out.mkdir(exist_ok=False)
@@ -37,10 +39,10 @@ def worker(root,part,v2=False):
     torch.backends.cudnn.allow_tf32=torch.backends.cuda.matmul.allow_tf32=False
     torch.use_deterministic_algorithms(True)
     if v2:
-        import loa_v2_model as v
-        fmpe,cal,tau=v.flow()
+        import loa_v2_model as deployment
+        fmpe,cal,tau=deployment.flow()
         torch.backends.cudnn.deterministic=True
-        v.golden(part,fmpe,cal)
+        deployment.golden(part,fmpe,cal)
     else:state,model,fmpe,cal,tau=baseline()
     pilot=p.BASE/"loa_lowz_pilot_ed373de"
     refs={}
@@ -55,6 +57,10 @@ def worker(root,part,v2=False):
         bounds=np.searchsorted(d["starts"],np.linspace(0,len(d["ids"]),17))
         first,last=bounds[part:part+2]
         breaks=np.r_[d["starts"],len(d["ids"])]
+        if smoke:
+            supported=np.flatnonzero(np.add.reduceat(d["support"].astype("i8"),d["starts"])[first:last]>0)
+            if len(supported)<2:raise RuntimeError("Need two supported cores for regression gate")
+            last=first+supported[1]+1
         left,right=breaks[[first,last]]
         a=np.zeros(right-left,dtype=dtype+([("CORE_ID","i4"),("FOLD_IDX","i1")] if v2 else []))
         for key,src in [("TARGETID","ids"),("RA","ra"),("DEC","dec"),("Z","z"),("SUPPORTED","support"),("DIST_MPC","distance")]:
@@ -68,14 +74,14 @@ def worker(root,part,v2=False):
         for k in range(first,last):
             i,j=breaks[k:k+2];sl=slice(i-left,j-left);ok=a["SUPPORTED"][sl]
             if v2:
-                fi=int(d["fold"][k]);state,model,sel=v.encoder(fi)
+                fi=int(d["fold"][k]);state,model,sel=deployment.encoder(fi)
                 start=d["lo"][k];stop=d["hi"][k]
                 a["CORE_ID"][sl]=d["core_id"][k];a["FOLD_IDX"][sl]=fi
             else:
                 start=20*d["core"][k];stop=np.minimum(shape,start+20)
             lo=np.maximum(0,(start-48)//align*align);hi=np.minimum(shape,(stop+48+align-1)//align*align)
             raw=field[(slice(None),)+tuple(slice(x,y) for x,y in zip(lo,hi))]
-            if v2:raw=v.channels(raw,sel,c)
+            if v2:raw=deployment.channels(raw,sel,c)
             patch=SimpleNamespace(channel_names=p.unet_impl.CHANNELS,values=raw,authoritative_frac_index_local=d["frac"][i:j]-lo)
             with torch.inference_mode():
                 x,pt=p.unet_impl.model_inputs(patch,state["normalization"],"cuda")
@@ -96,10 +102,14 @@ def worker(root,part,v2=False):
                 s=p.sample_posterior(fmpe,x[h:h+128].astype("f4"),256,128,"cuda");mean=s.mean(1,keepdims=True)
                 e=p.theta_to_eigenvalues((mean+tau*(s-mean))*cal["theta_std"]+cal["theta_mean"]).astype("f4")
                 assert np.isfinite(e).all() and (np.diff(e,axis=2)>=0).all()
-                for key,v in zip(("Q05","Q16","Q50","Q84","Q95"),np.quantile(e,[.05,.16,.5,.84,.95],axis=1)):a[key][ix]=v
+                for key,quantile in zip(("Q05","Q16","Q50","Q84","Q95"),np.quantile(e,[.05,.16,.5,.84,.95],axis=1)):a[key][ix]=quantile
                 cl=(e>.2).sum(2);a["P_WEB"][ix]=np.stack([(cl==n).mean(1) for n in range(4)],axis=1)
                 draws[offset:offset+len(ix)]=e;a["DRAW_ROW"][ix]=np.arange(offset,offset+len(ix));offset+=len(ix)
         assert offset==n;ns+=n;draws.flush();del draws
+        if smoke:
+            finished_cores=np.unique(a["CORE_ID"][a["SUPPORTED"]]).tolist()
+            assert len(finished_cores)==2 and n and np.isfinite(a["Q50"][a["SUPPORTED"]]).all()
+            save(out/"TWO_CORES_PASS.json",dict(cores=finished_cores,supported=n));return
         np.save(out/f"{name}_rows.npy",a)
     save(out/"COMPLETE.json",dict(part=part,supported=ns,pilot_ids=matched,input_sha256=p.sha256(ready),
          artifacts={f.name:p.sha256(f) for f in out.glob("*.npy")}))
@@ -139,6 +149,6 @@ def merge(root):
 
 if __name__=="__main__":
     if not __debug__ or not os.getenv("SLURM_JOB_ID"):raise RuntimeError("allocation required")
-    if sys.argv[1] in ("worker","worker-v2"):worker(Path(sys.argv[2]),int(sys.argv[3]),sys.argv[1]=="worker-v2")
+    if sys.argv[1] in ("worker","worker-v2","smoke-v2"):worker(Path(sys.argv[2]),int(sys.argv[3]),sys.argv[1]!="worker",sys.argv[1]=="smoke-v2")
     elif sys.argv[1]=="merge":merge(Path(sys.argv[2]))
     else:raise ValueError(sys.argv[1])
