@@ -12,7 +12,7 @@ Use whole-cap draws for filament association. Seam consistency is not calibratio
 - **Separate Paper 3 field product:** Loa has 32 coherent draws per cap; the viewer exposes class probabilities and individual density slices. Matched blind power and confusion matrices: `../TNG/Illustris/docs/paper3_blind_field_handoff.md`. This is not a replacement Paper 2 VAC or a DESI calibration claim.
 
 - **Role:** Observational DESI BGS DR2 (Loa / FastSpecFit) application layer for **Paper 2** (per-galaxy probabilistic cosmic-web VAC: ordered $R_7$ tidal eigenvalues $\lambda_1 \le \lambda_2 \le \lambda_3$ and derived T-Web probabilities).
-- **Current observational status:** Defaults remain frozen. Corrected epoch-4 P12-A + seed-42 FMPE passes development interval/TARP checks but fails rank shape. Use `workflows/p12a_vac/loa_lowz_pilot.py` only for the provisional parity-gated Loa pilot; `loa_trial.py` is historical only.
+- **Current observational status:** Loa v1 complete and retained. Separately versioned v2 (cos150 + per-core fold encoders) in production. Blind SBC failed both phases; coherent high-z bias on ph019. No change to survey defaults.
 
 ---
 
@@ -40,5 +40,5 @@ Use whole-cap draws for filament association. Seam consistency is not calibratio
 
 ## 4. Next Steps & Pending Ideas
 
-- **Full corrected catalogue in production:** Mock parity and bounded pilot passed. CPU build → 16 GPU shards → checked FITS and joint draws under `$SCRATCH/graphweb_desi/catalogs/loa_lowz_62157891`. Check FULL_VAC_COMPLETE.json; no external distribution or change to survey defaults. SBC limitation remains disclosed; P12-B is independent.
+- **Next:** Verify v2 completion marker under `$SCRATCH/graphweb_desi/catalogs/loa_v2_62234872`, per-fold blind parity, all-row FITS readback, sampled draw summaries and paired cap/shell changes. No external distribution. P12-B is independent.
 - **Pending Ideas:** Once the low-z VAC is frozen, extend mass/redshift-matched environmental closure tests (quenched fraction, colour, sSFR vs continuous $\lambda_1, \lambda_2, \lambda_3$) down to low-mass galaxies at $0.01 \le z < 0.15$.
