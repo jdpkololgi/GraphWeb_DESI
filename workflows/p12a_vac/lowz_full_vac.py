@@ -17,14 +17,7 @@ dtype=[("TARGETID","i8"),("RA","f8"),("DEC","f8"),("Z","f8"),("CAP","i1"),
 def save(path,d):
     t=path.with_suffix(".tmp");t.write_text(json.dumps(d,indent=2));t.replace(path)
 
-def worker(root,part):
-    ready=root/"inputs/INPUTS_READY.json"; rec=p.read(ready)
-    assert 0<=part<16 and rec["rows"]==7813715
-    out=root/f"part{part:02}";out.mkdir(exist_ok=False)
-    torch=p.torch
-    torch.backends.cudnn.benchmark=False
-    torch.backends.cudnn.allow_tf32=torch.backends.cuda.matmul.allow_tf32=False
-    torch.use_deterministic_algorithms(True)
+def baseline():
     m=p.read(p.BASE/"p12a_lowz_development_summaries_61930825/ph012/OOF_SUMMARY_COMPLETE.json")
     ck=p.pinned(Path(m["checkpoint"]),ENC)
     with p.P10PhaseBalancedLoader(p.FULL) as l:
@@ -33,6 +26,22 @@ def worker(root,part):
     model.load_state_dict(state["state_dict"])
     fmpe,cal=p.reconstruct_fmpe(p.pinned(p.FIT/"seed_42/fmpe_estimator.pt",p.KEYS[42]),"cuda")
     tau=p.read(p.pinned(p.ILL/"docs/evidence/p12/development_20261128/seed42.json",CAL))["tau"]
+    return state,model,fmpe,cal,tau
+
+def worker(root,part,v2=False):
+    ready=root/"inputs/INPUTS_READY.json"; rec=p.read(ready)
+    assert 0<=part<16 and rec["rows"]==7813715
+    out=root/f"part{part:02}";out.mkdir(exist_ok=False)
+    torch=p.torch
+    torch.backends.cudnn.benchmark=False
+    torch.backends.cudnn.allow_tf32=torch.backends.cuda.matmul.allow_tf32=False
+    torch.use_deterministic_algorithms(True)
+    if v2:
+        import loa_v2_model as v
+        fmpe,cal,tau=v.flow()
+        torch.backends.cudnn.deterministic=True
+        v.golden(part,fmpe,cal)
+    else:state,model,fmpe,cal,tau=baseline()
     pilot=p.BASE/"loa_lowz_pilot_ed373de"
     refs={}
     for r in p.read(pilot/"INTERNAL_PILOT_COMPLETE.json"):
@@ -47,7 +56,7 @@ def worker(root,part):
         first,last=bounds[part:part+2]
         breaks=np.r_[d["starts"],len(d["ids"])]
         left,right=breaks[[first,last]]
-        a=np.zeros(right-left,dtype=dtype)
+        a=np.zeros(right-left,dtype=dtype+([("CORE_ID","i4"),("FOLD_IDX","i1")] if v2 else []))
         for key,src in [("TARGETID","ids"),("RA","ra"),("DEC","dec"),("Z","z"),("SUPPORTED","support"),("DIST_MPC","distance")]:
             a[key]=d[src][left:right]
         a["CAP"]=c;a["DRAW_PART"]=part;a["DRAW_ROW"]=-1
@@ -58,9 +67,15 @@ def worker(root,part):
         field=np.load(dr/f"{name}_field.npy",mmap_mode="r");shape=np.array(field.shape[1:]);align=p.unet_impl.ALIGNMENT_VOXELS
         for k in range(first,last):
             i,j=breaks[k:k+2];sl=slice(i-left,j-left);ok=a["SUPPORTED"][sl]
-            start=20*d["core"][k];stop=np.minimum(shape,start+20)
+            if v2:
+                fi=int(d["fold"][k]);state,model,sel=v.encoder(fi)
+                start=d["lo"][k];stop=d["hi"][k]
+                a["CORE_ID"][sl]=d["core_id"][k];a["FOLD_IDX"][sl]=fi
+            else:
+                start=20*d["core"][k];stop=np.minimum(shape,start+20)
             lo=np.maximum(0,(start-48)//align*align);hi=np.minimum(shape,(stop+48+align-1)//align*align)
             raw=field[(slice(None),)+tuple(slice(x,y) for x,y in zip(lo,hi))]
+            if v2:raw=v.channels(raw,sel,c)
             patch=SimpleNamespace(channel_names=p.unet_impl.CHANNELS,values=raw,authoritative_frac_index_local=d["frac"][i:j]-lo)
             with torch.inference_mode():
                 x,pt=p.unet_impl.model_inputs(patch,state["normalization"],"cuda")
@@ -70,7 +85,8 @@ def worker(root,part):
             for ix,tid in enumerate(d["ids"][i:j]):
                 if tid in refs:
                     support,reference=refs[tid]; assert support==ok[ix]
-                    np.testing.assert_allclose(ctx[ix],reference,rtol=1e-5,atol=2e-5);matched.append(int(tid))
+                    which=slice(3,None) if v2 else slice(None)
+                    np.testing.assert_allclose(ctx[ix,which],reference[which],rtol=1e-5,atol=2e-5);matched.append(int(tid))
             if not ok.any():continue
             inds=np.flatnonzero(ok)+i-left;a["BASE"][inds]=pred[ok]
             x=(ctx[ok]-cal["context_mean"])/cal["context_std"]
@@ -123,6 +139,6 @@ def merge(root):
 
 if __name__=="__main__":
     if not __debug__ or not os.getenv("SLURM_JOB_ID"):raise RuntimeError("allocation required")
-    if sys.argv[1]=="worker":worker(Path(sys.argv[2]),int(sys.argv[3]))
+    if sys.argv[1] in ("worker","worker-v2"):worker(Path(sys.argv[2]),int(sys.argv[3]),sys.argv[1]=="worker-v2")
     elif sys.argv[1]=="merge":merge(Path(sys.argv[2]))
     else:raise ValueError(sys.argv[1])
