@@ -12,7 +12,7 @@ Use whole-cap draws for filament association. Seam consistency is not calibratio
 - **Separate Paper 3 field product:** Loa has 32 coherent draws per cap; the viewer exposes class probabilities and individual density slices. Matched blind power and confusion matrices: `../TNG/Illustris/docs/paper3_blind_field_handoff.md`. This is not a replacement Paper 2 VAC or a DESI calibration claim.
 
 - **Role:** Observational DESI BGS DR2 (Loa / FastSpecFit) application layer for **Paper 2** (per-galaxy probabilistic cosmic-web VAC: ordered $R_7$ tidal eigenvalues $\lambda_1 \le \lambda_2 \le \lambda_3$ and derived T-Web probabilities).
-- **Current observational status:** Loa v1 complete and retained. V2 inputs complete; initial inference stopped after a Python name collision. Recovery uses version 91386bb, a two-core gate and 16 parallel shards (see RUN_LOG). Require the new FITS and FULL_VAC_COMPLETE.json before using v2. Blind SBC failed both phases; coherent high-z bias on ph019. No change to survey defaults.
+- **Current observational status:** Loa v2 complete on Scratch; v1 retained. FITS readback passed. Blind SBC failed both phases; coherent high-z bias on ph019. Provisional internal catalogue; no change to survey defaults.
 
 ---
 
@@ -20,6 +20,7 @@ Use whole-cap draws for filament association. Seam consistency is not calibratio
 
 | Artifact / Product | Scope & Provenance | Split / Coverage | Status | Reference |
 | :--- | :--- | :--- | :--- | :--- |
+| **P12-A v2 VAC** | 7,749,237 supported / 7,813,715 rows | Loa, 0.01 ≤ z < 0.55 | Production QA passed; blind calibration gate failed | `loa_v2_recovery_62254230/FULL_VAC_COMPLETE.json` |
 | **Frozen P12-A Loa Pipeline** | Historical $z \ge 0.15$ U-PATCH + FMPE (pre-low-z retraining; legacy `HALO_INDEX` lineage preserved explicitly) | DESI DR2 Loa BGS | Frozen baseline — do **not** label as low-z corrected | `../TNG/Illustris/docs/plan_desi_p12a_vac_20260924.md` |
 | **Loa Six-Fit / Closure & Presentation Diagnostics** | Mass-redshift matched colour/quenching closure, filament geometry audits, NGC density volume tour | DESI DR2 Loa BGS + FastSpecFit | Sensitivity & presentation diagnostics (not new calibrated VAC) | Commits `0ceafe7`, `e2df159`, `2017557` |
 | **Legacy GAT / Jraph Wedge** | Historical TNG-300 GAT classifier & Abacus wedge Jraph inference (~112.8k galaxies, ~99.7% FastSpecFit TARGETID match) | Historical / pre-P12-A | Legacy reference only | `ACTIVE_WORKFLOWS.md` |
@@ -40,5 +41,5 @@ Use whole-cap draws for filament association. Seam consistency is not calibratio
 
 ## 4. Next Steps & Pending Ideas
 
-- **Next:** Verify v2 completion marker under `$SCRATCH/graphweb_desi/catalogs/loa_v2_62234872`, per-fold blind parity, all-row FITS readback, sampled draw summaries and paired cap/shell changes. No external distribution. P12-B is independent.
+- **Next:** Use the v2 quality flags in internal Loa analyses; consult the receipt for paired v2-minus-v1 changes by cap and redshift. No external distribution. P12-B is independent.
 - **Pending Ideas:** Once the low-z VAC is frozen, extend mass/redshift-matched environmental closure tests (quenched fraction, colour, sSFR vs continuous $\lambda_1, \lambda_2, \lambda_3$) down to low-mass galaxies at $0.01 \le z < 0.15$.
