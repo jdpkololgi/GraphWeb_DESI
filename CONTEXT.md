@@ -41,5 +41,5 @@ Use whole-cap draws for filament association. Seam consistency is not calibratio
 
 ## 4. Next Steps & Pending Ideas
 
-- **Next:** Use the v2 quality flags in internal Loa analyses; consult the receipt for paired v2-minus-v1 changes by cap and redshift. No external distribution. P12-B is independent.
+- **Loa v2 property check:** CIGALE-only matched colour and quenching figures: `docs/figures/loa_v2_cigale/`. No external distribution or calibration claim.
 - **Pending Ideas:** Once the low-z VAC is frozen, extend mass/redshift-matched environmental closure tests (quenched fraction, colour, sSFR vs continuous $\lambda_1, \lambda_2, \lambda_3$) down to low-mass galaxies at $0.01 \le z < 0.15$.
