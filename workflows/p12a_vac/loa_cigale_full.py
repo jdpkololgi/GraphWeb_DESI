@@ -8,7 +8,13 @@ SOURCE=Path('/global/cfs/cdirs/desicollab/users/zouhu/vac/dr2/dr2_galaxy_sedfitt
 PROPS=[f'{x}_CG_{fit}' for fit in ['15','5'] for x in ['MASS','MASSERR','SFR','SFRERR','AGE','AGEERR','AV','AVERR','FAGN','FAGNERR']]
 COLS=['TARGETID','TARGET_RA','TARGET_DEC','Z','SPECTYPE','SURVEY','PROGRAM','TNAME','SNR_MED','FLUX_SCALE']+PROPS
 
-def main(out):
+def main(out,v2=False):
+    global VAC,PROPS,COLS
+    if v2:
+        assert os.environ.get('SLURM_STEP_ID') is not None
+        VAC=Path(os.environ['SCRATCH'])/'graphweb_desi/catalogs/loa_v2_recovery_62254230/DESI_LOA_P12A_LOWZ_V2.fits'
+        assert digest(VAC)==json.loads((VAC.parent/'FULL_VAC_COMPLETE.json').read_text())['sha256']
+        PROPS=PROPS+['FLUX_G','FLUX_R','EBV'];COLS=COLS+['FLUX_G','FLUX_R','EBV']
     out.mkdir(parents=True,exist_ok=False);source_stat=SOURCE.stat();before=digest(VAC)
     d=fitsio.read(VAC,columns=['TARGETID','RA','DEC','Z','SUPPORTED','QUALITY','P_WEB'])
     ids=d['TARGETID'];order=np.argsort(ids);sid=ids[order];assert np.all(np.diff(sid)>0)
@@ -53,4 +59,5 @@ def main(out):
     (out/'JOIN.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps({k:v for k,v in report.items() if k!='rejected_targetids'},indent=2),flush=True)
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--out',type=Path,required=True);main(p.parse_args().out)
+    p=argparse.ArgumentParser();p.add_argument('--out',type=Path,required=True);p.add_argument('--v2',action='store_true')
+    args=p.parse_args();main(args.out,args.v2)
