@@ -1,5 +1,5 @@
 """CIGALE-only observed colour, full-parent v2 left join, no mass completeness cut."""
-import json,os,sys
+import hashlib,json,os,sys
 from pathlib import Path
 import numpy as np,pandas as pd,fitsio
 import matplotlib
@@ -29,7 +29,9 @@ def main(d):
         ix=np.flatnonzero(cut)
         for k,mode in enumerate(['modal','probability']):panel(ax[j,k],ix,p[ix],mode,title)
     ax[0,0].legend();fig.savefig(d/'lowmass.png',dpi=155);plt.close(fig)
-    root=Path(__file__).resolve().parents[2];old=pd.read_pickle(root/'DESI_BGS_PRERELEASE_VAC.pkl')
+    root=Path(__file__).resolve().parents[2];legacy=root/'DESI_BGS_PRERELEASE_VAC.pkl'
+    assert hashlib.sha256(legacy.read_bytes()).hexdigest()=='220a55f95d6bd3ecfb6fdf4da6deb96974feaae94c2e7469e382f92523cb384e'
+    old=pd.read_pickle(legacy)
     old=old[~old.TARGETID.duplicated(False)].sort_values('TARGETID')
     ids=old.TARGETID.to_numpy();ii=np.flatnonzero((z<.06)&np.isin(a['TARGETID'],ids));kk=np.searchsorted(ids,a['TARGETID'][ii]);o=old.iloc[kk]
     assert np.array_equal(o.TARGETID,a['TARGETID'][ii])
