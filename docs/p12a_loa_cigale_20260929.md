@@ -124,7 +124,11 @@ and [reproduced wedge figures (4 pages)](figures/p12a_loa_cigale_20260929/origin
 Numerical results, source header/units and SHA256 manifests are alongside them.
 Final plot run: `/pscratch/sd/d/dkololgi/graphweb_desi/outputs/p12a_loa_cigale_plots_20260929_v3`.
 
-Run on a CPU allocation using cosmic_env, from GraphWeb_DESI:
+Run on a CPU allocation using cosmic_env, from GraphWeb_DESI.
+The command below joins the September 2026 halo48 full-survey VAC.
+`loa_cigale_full.py --v2` is a later path: it reads the provisional
+November low-z v2 FITS, requires `SLURM_STEP_ID`, and is documented in
+`docs/loa_v2_lowz_operations.md`.
 
 ```bash
 python workflows/p12a_vac/loa_cigale_full.py --out NEW_JOIN_DIR

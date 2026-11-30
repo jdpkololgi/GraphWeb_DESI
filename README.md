@@ -45,6 +45,15 @@ The validated Jraph path uses comoving Mpc coordinates (`--coord-units mpc`,
 the graph-builder default) for Abacus training parity. Older Mpc/h wedge
 artifacts are deprecated; see `workflows/catalog/to-delete_README.md`.
 
+### C. Corrected P12-A Loa catalogues
+
+`workflows/p12a_vac/loa_trial.py` is the historical halo48 canary and exits
+unless `--historical-replay` is set. Corrected `0.01 <= z < 0.55` inputs,
+the full-footprint v1 writer, and the provisional v2 catalogue are separate
+entrypoints. They do not replace survey defaults. Launch constraints, column
+meanings, and the CIGALE-only property plots are in
+`docs/loa_v2_lowz_operations.md`.
+
 ## Quick start
 
 Run from repo root:

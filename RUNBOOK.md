@@ -141,6 +141,50 @@ python galaxy_catalog.py --help
 python investigate_edges.py --help
 ```
 
+## Corrected Loa low-z and provisional v2
+
+This is not a drop-in replacement for the halo48 canary or the frozen
+full-survey VAC. `loa_trial.py` exits unless `--historical-replay` is set.
+Column meanings, the v1/v2 split, and the failure modes are in
+`docs/loa_v2_lowz_operations.md`. Short form:
+
+- Run the input builder on a `nid` host with `SLURM_JOB_ID` set. Do not use
+  `python -O`. The launchers unset `PYTHONPATH` and call the `cosmic_env`
+  interpreter under `/pscratch/sd/d/dkololgi/conda/envs/cosmic_env/bin/python`.
+- `build_lowz_full.sbatch` writes 3-channel v1 fields. v2 fields come from
+  `loa_v2_step.sbatch inputs`, which passes `--v2`.
+- v1 catalogue acceptance is `lowz_full_vac.py merge`. v2 acceptance is
+  `loa_v2_model.py`. Part directories and the FITS are exclusive creates.
+- `worker` and `worker-v2` are not interchangeable. A v2 input root has no
+  v1 `core` key, and its memmap has seven channels. The encoder still wants
+  the three channels rebuilt by `loa_v2_model.channels`.
+- `loa_cigale_full.py --v2` and the two `loa_v2_*.py` presentation scripts
+  require `SLURM_STEP_ID`. `--v2` checks the recovery FITS
+  `loa_v2_recovery_62254230/DESI_LOA_P12A_LOWZ_V2.fits` against
+  `FULL_VAC_COMPLETE.json`.
+
+```bash
+sbatch workflows/p12a_vac/build_lowz_full.sbatch "$GW_COMMIT" "$ILL_COMMIT"
+sbatch --array=0-15 workflows/p12a_vac/full_lowz_step.sbatch "$INPUT_JOB" "$GW_COMMIT" worker
+sbatch workflows/p12a_vac/full_lowz_step.sbatch "$INPUT_JOB" "$GW_COMMIT" merge
+
+sbatch workflows/p12a_vac/loa_v2_step.sbatch inputs "$GW_COMMIT" "$ILL_COMMIT"
+sbatch --array=0-15 workflows/p12a_vac/loa_v2_step.sbatch worker "$GW_COMMIT" "$ILL_COMMIT" "$ROOT_ID"
+sbatch workflows/p12a_vac/loa_v2_step.sbatch merge "$GW_COMMIT" "$ILL_COMMIT" "$ROOT_ID"
+```
+
+`full_lowz_step.sbatch` and `loa_v2_step.sbatch` do not request an account,
+QOS, walltime, or GPU in the header. The worker `srun` lines still ask for
+one GPU, so the allocation has to provide it. `recover_loa_v2.sh` is the
+pinned recovery of `loa_v2_62234872`, not a template for a new root.
+
+The photometric decomposition is a separate read-only diagnostic. It refuses
+any phase other than exposed `ph000` and uses c000 h=1 distances:
+
+```bash
+python workflows/p12a_vac/common_photometry_decomposition.py --out-dir "$OUT"
+```
+
 ## Notes
 
 - Active workflows and statuses: `ACTIVE_WORKFLOWS.md`

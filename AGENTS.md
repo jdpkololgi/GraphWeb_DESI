@@ -34,6 +34,7 @@ This file is the canonical agent job description for this repository (`CLAUDE.md
 - `~/TNG/Illustris/SCIENCE_LOG.md` — shared science-only log across both repos.
 - `~/TNG/Illustris/RUN_LOG.md` — shared operational/Slurm receipt ledger.
 - `README.md`, `ACTIVE_WORKFLOWS.md`, `RUNBOOK.md` — orientation, canonical entrypoints, and launch recipes.
+- `docs/loa_v2_lowz_operations.md` — corrected Loa low-z v1, provisional v2, and the ph000 photometry diagnostic. Not a survey-default replacement.
 - `~/.codex/AGENTS.md` / `~/AGENTS.md` — NERSC/Slurm approval rules and cross-repo conventions.
 
 ## Project Overview
@@ -41,9 +42,11 @@ This file is the canonical agent job description for this repository (`CLAUDE.md
 This repository processes DESI (Dark Energy Spectroscopic Instrument) BGS
 (Bright Galaxy Survey) galaxy catalogs and applies graph neural network models
 trained on simulations to infer cosmic-web environments for observed galaxies.
-It currently contains two analysis paths: a PyTorch GAT classifier for
-VAC-style environment labels and a Gudhi/cuGraph/Jraph wedge workflow for
-Abacus-parity eigenvalue regression.
+It currently contains three analysis paths: a PyTorch GAT classifier for
+VAC-style environment labels, a Gudhi/cuGraph/Jraph wedge workflow for
+Abacus-parity eigenvalue regression, and the P12-A Loa catalogues under
+`workflows/p12a_vac/`. The corrected low-z and provisional v2 entrypoints
+are indexed in `docs/loa_v2_lowz_operations.md`.
 
 ## Running the Pipeline
 

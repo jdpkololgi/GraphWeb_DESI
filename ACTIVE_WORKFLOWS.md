@@ -28,6 +28,28 @@ Real-DESI coverage is unverified. Known high-redshift population mismatch remain
 no physical-evolution claim or automatic low-redshift certification is warranted.
 Historical workflow listings below do not replace the frozen P12-A VAC.
 
+## Corrected low-z Loa and provisional v2 (2026-11-29)
+
+Separate from the frozen halo48 VAC. Production QA of the v2 FITS passed;
+the blind calibration gate did not. Do not point survey defaults at either
+new catalogue. The runbook is `docs/loa_v2_lowz_operations.md`.
+
+- Internal pilot, not a release writer: `workflows/p12a_vac/loa_lowz_pilot.py`
+- Read-only pilot readout: `workflows/p12a_vac/check_lowz_pilot.py`
+- Corrected v1 inputs and catalogue: `workflows/p12a_vac/lowz_full_inputs.py`,
+  `lowz_full_vac.py`, `build_lowz_full.sbatch`, `full_lowz_step.sbatch`
+- Provisional v2: `workflows/p12a_vac/loa_v2_step.sbatch`, `loa_v2_model.py`.
+  The pinned recovery `recover_loa_v2.sh` is tied to the `loa_v2_62234872` inputs.
+- v2 CIGALE join: `workflows/p12a_vac/loa_cigale_full.py --v2` under `srun`
+  (`SLURM_STEP_ID`).
+  Omitting `--v2` still joins the September halo48 VAC.
+- Property figures, Zou catalogue fluxes only:
+  `workflows/presentation/loa_v2_cigale_only.py`,
+  `workflows/presentation/loa_v2_lowmass_hist.py`
+- Read-only photometry diagnostic, exposed ph000 only:
+  `workflows/p12a_vac/common_photometry_decomposition.py`
+- `loa_trial.py` now requires `--historical-replay`.
+
 This file is the Phase 0 quick reference for what to run in this repository now.
 For scratch layout, conda envs, and Perlmutter job recipes, see `~/.claude/CLAUDE.md`;
 for launch commands see `RUNBOOK.md`.
