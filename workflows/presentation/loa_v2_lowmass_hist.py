@@ -7,7 +7,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.colors import LogNorm
 
-def main(d):
+def main(d,revision=None):
     assert os.environ.get('SLURM_STEP_ID') is not None
     rec=json.loads((d/'join/JOIN.json').read_text()); assert rec['posterior_columns_exactly_preserved']
     a=fitsio.read(rec['joined_path'],columns='TARGETID RA DEC Z P_WEB SUPPORTED CIGALE_MATCHED CIGALE_SPECTYPE FLUX_G FLUX_R MASS_CG_15'.split())
@@ -24,6 +24,33 @@ def main(d):
             block[n]=dict(mean=float(np.average(gr,weights=w)),blue_fraction=float(np.average(gr<.75,weights=w)),outside_display=float(1-cnt.sum()/tot))
         ax.set(title=f'{title} · {mode}\nN = {len(ix):,}',xlabel='Observed g−r [mag]',ylabel='Density per mag')
         stats['panels'][title+' '+mode]=dict(n=len(ix),classes=block)
+    if revision is not None:
+        revision.mkdir(exist_ok=False)
+        low=z<.15;stats['zlow']=int(low.sum());stats['above10']=int((low&(m>=10)).sum())
+        def massfig(k,xb,name,title):
+            edges=[.01,.15,.25,.35,.45,.55] if name=='full' else [.01,.15]
+            lim=pd.read_csv(Path(os.environ['SCRATCH'])/'graphweb_desi/outputs/loa_mass_complete_20261016_v1/mass_limits.csv')
+            lim=lim[lim.population=='all']
+            fig,ax=plt.subplots(len(edges)-1,4,figsize=(12,2.6*len(edges)),sharex=True,sharey=True,squeeze=False,layout='constrained')
+            for i,(lo,hi) in enumerate(zip(edges,edges[1:])):
+                s=k&(z>=lo)&(z<hi);yb=np.linspace(-.25,2.25,71)
+                lims=lim[(lim.zlo>=lo-1e-6)&(lim.zhi<=hi+1e-6)]
+                for j,axis in enumerate(ax[i]):
+                    w=p[s,j].astype(float);h=np.histogram2d(m[s],g[s],bins=(xb,yb),weights=w)[0]/w.sum()
+                    im=axis.pcolormesh(yb,xb,h,cmap='magma',norm=LogNorm(1e-5,.015))
+                    if len(lims) and xb[0]<lims.adopted_logmass95.max()<xb[-1]:axis.axhline(lims.adopted_logmass95.max(),color='cyan',ls='--',lw=1)
+                    if i==0:axis.set_title(names[j])
+                    if j==0:axis.set_ylabel(f'z={lo:.2f}–{hi:.2f}\nN={s.sum():,}\nlog₁₀(M★/M☉)')
+                    if i==len(edges)-2:axis.set_xlabel('Observed g−r [mag]')
+            fig.suptitle(title);fig.colorbar(im,ax=ax.ravel().tolist(),label='Fraction per class per bin');fig.savefig(revision/(name+'.png'),dpi=155);plt.close(fig)
+        massfig(np.ones(len(z),bool),np.linspace(7,12.2,81),'full','Loa v2 · CIGALE · probability weighted · cyan: historical mass limit where available')
+        massfig(low&(m<9),np.linspace(min(7.,float(m[low&(m<9)].min())),9.,45),'lowest','Loa v2 · detected galaxies below 10⁹ M☉ · probability weighted')
+        fig,ax=plt.subplots(4,2,figsize=(10,12),sharex=True,sharey=True,layout='constrained')
+        for row,(lo,hi,title) in enumerate([(-np.inf,8,'log M★ < 8'),(8,9,'8 ≤ log M★ < 9'),(9,9.5,'9 ≤ log M★ < 9.5'),(-np.inf,10,'All below 10¹⁰ M☉')]):
+            ix=np.flatnonzero(low&(m>=lo)&(m<hi))
+            for col,mode in enumerate(['modal','probability']):panel(ax[row,col],ix,p[ix],mode,title)
+        ax[0,0].legend();fig.suptitle('Loa v2 · 0.01 ≤ z < 0.15 · lowest observed masses');fig.savefig(revision/'hist.png',dpi=160)
+        (revision/'summary.json').write_text(json.dumps(stats,indent=2));return
     fig,ax=plt.subplots(2,2,figsize=(10,7),sharex=True,sharey=True,layout='constrained')
     for j,(cut,title) in enumerate([(z<.15,'0.01 ≤ z < 0.15 · all masses'),((z<.15)&(m>=9.5)&(m<10),'0.01 ≤ z < 0.15 · 9.5 ≤ log M★ < 10')]):
         ix=np.flatnonzero(cut)
@@ -57,4 +84,4 @@ def main(d):
     fig.suptitle('Loa v2 · all detected masses · dashed: highest historical 95% mass limit in slice where available')
     fig.colorbar(im,ax=axes.ravel().tolist(),label='Fraction per environment per bin');fig.savefig(d/'mass_slices.png',dpi=155)
     (d/'plots.json').write_text(json.dumps(stats,indent=2))
-if __name__=='__main__':main(Path(sys.argv[1]))
+if __name__=='__main__':main(*map(Path,sys.argv[1:]))
