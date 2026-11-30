@@ -8,9 +8,12 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import LogNorm
 
 def main(d,revision=None):
-    assert os.environ.get('SLURM_STEP_ID') is not None
+    preview=os.environ.get('LOA_PLOT_PREVIEW')=='1'
+    assert os.environ.get('SLURM_STEP_ID') is not None or (preview and revision is not None)
     rec=json.loads((d/'join/JOIN.json').read_text()); assert rec['posterior_columns_exactly_preserved']
-    a=fitsio.read(rec['joined_path'],columns='TARGETID RA DEC Z P_WEB SUPPORTED CIGALE_MATCHED CIGALE_SPECTYPE FLUX_G FLUX_R MASS_CG_15'.split())
+    with fitsio.FITS(rec['joined_path']) as ff:
+        rows=np.sort(np.random.default_rng(812).choice(ff[1].get_nrows(),150000,replace=False)) if preview else None
+        a=ff[1].read(rows=rows,columns='TARGETID RA DEC Z P_WEB SUPPORTED CIGALE_MATCHED CIGALE_SPECTYPE FLUX_G FLUX_R MASS_CG_15'.split())
     good=a['SUPPORTED']&a['CIGALE_MATCHED']&(np.char.strip(a['CIGALE_SPECTYPE'].astype('U'))=='GALAXY')
     for key in ['MASS_CG_15','FLUX_G','FLUX_R']:good &= np.isfinite(a[key])&(a[key]>0)
     a=a[good];g=-2.5*np.log10(a['FLUX_G']/a['FLUX_R']);m=np.log10(a['MASS_CG_15']);p=a['P_WEB'];z=a['Z'];assert np.allclose(p.sum(1),1)
@@ -42,14 +45,14 @@ def main(d,revision=None):
                     if i==0:axis.set_title(names[j])
                     if j==0:axis.set_ylabel(f'z={lo:.2f}–{hi:.2f}\nN={s.sum():,}\nlog₁₀(M★/M☉)')
                     if i==len(edges)-2:axis.set_xlabel('Observed g−r [mag]')
-            fig.suptitle(title);fig.colorbar(im,ax=ax.ravel().tolist(),label='Fraction per class per bin');fig.savefig(revision/(name+'.png'),dpi=155);plt.close(fig)
+            fig.suptitle(title+(' · random sample' if preview else ''));fig.colorbar(im,ax=ax.ravel().tolist(),label='Fraction per class per bin');fig.savefig(revision/(name+'.png'),dpi=155);plt.close(fig)
         massfig(np.ones(len(z),bool),np.linspace(7,12.2,81),'full','Loa v2 · CIGALE · probability weighted · cyan: historical mass limit where available')
         massfig(low&(m<9),np.linspace(min(7.,float(m[low&(m<9)].min())),9.,45),'lowest','Loa v2 · detected galaxies below 10⁹ M☉ · probability weighted')
         fig,ax=plt.subplots(4,2,figsize=(10,12),sharex=True,sharey=True,layout='constrained')
         for row,(lo,hi,title) in enumerate([(-np.inf,8,'log M★ < 8'),(8,9,'8 ≤ log M★ < 9'),(9,9.5,'9 ≤ log M★ < 9.5'),(-np.inf,10,'All below 10¹⁰ M☉')]):
             ix=np.flatnonzero(low&(m>=lo)&(m<hi))
             for col,mode in enumerate(['modal','probability']):panel(ax[row,col],ix,p[ix],mode,title)
-        ax[0,0].legend();fig.suptitle('Loa v2 · 0.01 ≤ z < 0.15 · lowest observed masses');fig.savefig(revision/'hist.png',dpi=160)
+        ax[0,0].legend();fig.suptitle('Loa v2 · 0.01 ≤ z < 0.15 · lowest observed masses'+(' · random sample' if preview else ''));fig.savefig(revision/'hist.png',dpi=160)
         (revision/'summary.json').write_text(json.dumps(stats,indent=2));return
     fig,ax=plt.subplots(2,2,figsize=(10,7),sharex=True,sharey=True,layout='constrained')
     for j,(cut,title) in enumerate([(z<.15,'0.01 ≤ z < 0.15 · all masses'),((z<.15)&(m>=9.5)&(m<10),'0.01 ≤ z < 0.15 · 9.5 ≤ log M★ < 10')]):
