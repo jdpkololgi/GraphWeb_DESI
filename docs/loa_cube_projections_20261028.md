@@ -10,10 +10,14 @@ qualified DESI field release.
 - Each cube is 32³ native cells at 6.766 Mpc/h, side 216.512 Mpc/h. UI permits
   16³/24³/32³ subcubes, three Cartesian projection axes and one-cell to full-cube
   depths. No added smoothing or survey-support display mask.
-- Anchors are chosen deterministically near catalogue-coordinate medians,
-  preferring support-rich, fully computed geometry. Density and environment
-  are not used for selection. Anchor redshift bins do not further filter the
-  galaxies inside the selected spatial cube.
+- Anchors are a seeded search, not an exhaustive neighbourhood of the median.
+  For each cap and redshift window the script draws up to 4096 parent rows
+  with `default_rng(20261028 + cap_id*10 + window)` (`cap_id` 1 = NGC, 0 = SGC),
+  keeps the 128 closest to the coordinate-wise median, and takes the first
+  fully coverage-positive 32³ cube whose mean support reaches 0.9, otherwise
+  the highest mean support. Density is not read for that choice. The redshift
+  window selects the anchor only; markers are every parent-VAC row of that cap
+  inside the half-open cube.
 - Density projection is the arithmetic mean of native density through the
   selected depth. Fixed logarithmic colour limits are display-only.
 - Classify each 3D cell by the number of ordered tidal eigenvalues strictly
@@ -21,9 +25,10 @@ qualified DESI field release.
   most-frequent class is a depth summary, with ties explicitly grey; it is not
   a new 2D T-web classification. Four-draw mode averages cell/draw fractions,
   not a thresholded mean tensor or a claimed calibrated probability.
-- Tidal arrays use the existing free-space cuboid operator, prediction-covered
-  density sources of requested width 96 or 144 native cells, zero overdensity
-  outside the finite source and in uncovered cells. No periodic wrapping.
+- Tidal arrays use the free-space cubic-cell operator on prediction-covered
+  density in a 96- or 144-cell window. Uncovered cells and the exterior are
+  δ = 0, which is mean density (ρ/ρ̄ = 1), the same closure the script manifest
+  calls "mean-density exterior". No periodic wrapping.
   Source geometry and coverage fractions are recorded in QA.json. These two
   contexts probe sensitivity, not the true unknown cosmological exterior.
 - Every parent-VAC galaxy in the exact half-open spatial cube/slab is overlaid;
