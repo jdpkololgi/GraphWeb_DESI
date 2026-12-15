@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import shutil
+from concurrent.futures import ThreadPoolExecutor
 
 import fitsio
 import h5py
@@ -12,6 +13,9 @@ import numpy as np
 def digest(path):
     with path.open('rb') as f:
         return hashlib.file_digest(f,'sha256').hexdigest()
+
+def summarize(e):
+    return np.quantile(e,[.05,.16,.50,.84,.95],axis=1),(e>.2).sum(-1)
 
 def build(src, dest):
     meta=json.loads((src/'FULL_VAC_COMPLETE.json').read_text())
@@ -29,7 +33,7 @@ def build(src, dest):
             for i in range(16) for j,cap in enumerate(['SGC','NGC'])}
     seen={k:np.zeros(len(a),bool) for k,a in arrays.items()}
     assert sum(map(len,seen.values()))==n
-    with fitsio.FITS(str(original)) as source, fitsio.FITS(str(summary),'rw') as out, h5py.File(posterior,'x') as h:
+    with ThreadPoolExecutor(48) as pool, fitsio.FITS(str(original)) as source, fitsio.FITS(str(summary),'rw') as out, h5py.File(posterior,'x') as h:
         assert source[1].get_nrows()==meta['rows']
         ids=h.create_dataset('TARGETID',(n,),dtype='i8')
         draws=h.create_dataset('EIGENVALUE_SAMPLES',(n,256,3),dtype='f4',chunks=(256,256,3),fletcher32=True)
@@ -53,10 +57,11 @@ def build(src, dest):
                 seen[k][r]=True
                 e[mask]=v[r]
             assert np.isfinite(e).all() and (np.diff(e,axis=2)>=0).all()
-            for q,x in zip(quant,np.quantile(e,np.array(quant)/100,axis=1)):
+            pieces=list(pool.map(summarize,np.array_split(e,48)))
+            for q,x in zip(quant,np.concatenate([v[0] for v in pieces],axis=1)):
                 np.testing.assert_allclose(x,t[f'Q{q:02d}'],atol=2e-7,rtol=1e-6)
                 for j in range(3):b[f'LAMBDA{j+1}_P{q:02d}']=a[f'Q{q:02d}'][:,j]
-            cl=(e>.2).sum(-1)
+            cl=np.concatenate([v[1] for v in pieces])
             for i,k in enumerate(probs):
                 b[k]=a['P_WEB'][:,i]
                 np.testing.assert_array_equal(b[k][ok],(cl==i).mean(1))
@@ -70,7 +75,9 @@ def build(src, dest):
             if start==0:out.write(b,extname='TWEB',header={'LTHRESH':0.2,'NDRAWS':256,'VACVER':'v2-provisional'})
             else:out[1].append(b)
             offset=stop
+            if start%524288==0:print('verified and written',offset,flush=True)
         assert offset==n and all(v.all() for v in seen.values())
+    print('full readback',flush=True)
     with fitsio.FITS(str(summary)) as out,h5py.File(posterior,'r') as h:
         assert out[1].get_nrows()==meta['rows']
         assert len(np.unique(h['TARGETID'][:]))==n
@@ -81,6 +88,7 @@ def build(src, dest):
                 sl=slice(t['POST_ROW'][0],t['POST_ROW'][-1]+1)
                 np.testing.assert_array_equal(h['TARGETID'][sl],t['TARGETID'])
                 assert np.isfinite(h['EIGENVALUE_SAMPLES'][sl]).all()
+    print('checksumming',flush=True)
     shutil.copyfile(Path(__file__).with_name('loa_user_guide.md'),tmp/'README.md')
     (tmp/'manifest.json').write_text(json.dumps({k:meta[k] for k in
         ('rows','supported','posterior_draws','quality_bits','class_order','tau','frozen_config_sha256','fmpe_sha256','blind_gates','release_calibration_pass')} |
